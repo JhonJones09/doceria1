@@ -1,0 +1,1954 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Seu Doce Ateliê — Experiência Artesanal</title>
+
+  <!-- ==========================================
+       DEPENDÊNCIAS EXTERNAS
+       ========================================== -->
+
+  <!-- Google Fonts: Playfair Display (Títulos) + DM Sans (Corpo) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400;1,500&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN com config customizada -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Three.js para renderização 3D -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+
+  <!-- GSAP + ScrollTrigger para animações cinematográficas -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+
+  <!-- ==========================================
+       CONFIGURAÇÃO DO TAILWIND (PALETA DA MARCA)
+       ========================================== -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            /* Paleta oficial Seu Doce Ateliê */
+            brand: {
+              dark:    '#1a0f20', /* Roxo ultra escuro - elegância profunda     */
+              surface: '#f9f2fa', /* Branco rosado - delicadeza e respiro       */
+              accent:  '#d3a6e5', /* Lilás suave - destaca os produtos          */
+              cta:     '#6f4a79', /* Roxo médio - CTAs com contraste elegante   */
+              muted:   '#705c6c', /* Roxo acinzentado - bordas e texto sec.     */
+              light:   '#efe5f5', /* Lilás muito claro - superfícies alternadas */
+              gold:    '#c9a96e', /* Dourado quente - detalhes premium          */
+            }
+          },
+          fontFamily: {
+            serif:  ['Playfair Display', 'Georgia', 'serif'],
+            sans:   ['DM Sans', 'system-ui', 'sans-serif'],
+          },
+          animation: {
+            'float':         'float 6s ease-in-out infinite',
+            'shimmer':       'shimmer 2s linear infinite',
+            'cart-pulse':    'cartPulse 0.5s ease-in-out',
+            'slide-in-right':'slideInRight 0.4s cubic-bezier(0.16,1,0.3,1)',
+            'slide-out-right':'slideOutRight 0.35s cubic-bezier(0.16,1,0.3,1)',
+            'fade-up':       'fadeUp 0.6s ease forwards',
+          },
+          keyframes: {
+            float: {
+              '0%,100%': { transform: 'translateY(0px)'   },
+              '50%':     { transform: 'translateY(-18px)'  },
+            },
+            shimmer: {
+              '0%':   { backgroundPosition: '-200% center' },
+              '100%': { backgroundPosition:  '200% center' },
+            },
+            cartPulse: {
+              '0%,100%': { transform: 'scale(1)'    },
+              '50%':     { transform: 'scale(1.25)' },
+            },
+            slideInRight: {
+              from: { transform: 'translateX(100%)', opacity: '0' },
+              to:   { transform: 'translateX(0)',    opacity: '1' },
+            },
+            slideOutRight: {
+              from: { transform: 'translateX(0)',    opacity: '1' },
+              to:   { transform: 'translateX(100%)', opacity: '0' },
+            },
+            fadeUp: {
+              from: { opacity: '0', transform: 'translateY(30px)' },
+              to:   { opacity: '1', transform: 'translateY(0)'    },
+            }
+          },
+          boxShadow: {
+            'luxury': '0 20px 60px -10px rgba(111,74,121,0.25), 0 4px 20px -4px rgba(111,74,121,0.15)',
+            'card':   '0 4px 24px rgba(26,15,32,0.08), 0 1px 4px rgba(26,15,32,0.04)',
+            'card-hover': '0 20px 40px -8px rgba(111,74,121,0.2), 0 8px 16px -4px rgba(111,74,121,0.12)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- ==========================================
+       ESTILOS GLOBAIS E CUSTOMIZAÇÕES
+       ========================================== -->
+  <style>
+    /* ---- Reset e Base ---- */
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      font-family: 'DM Sans', system-ui, sans-serif;
+      background-color: #f9f2fa;
+      color: #1a0f20;
+      overflow-x: hidden;
+    }
+
+    /* ---- Scrollbar elegante ---- */
+    ::-webkit-scrollbar              { width: 6px; }
+    ::-webkit-scrollbar-track        { background: #f9f2fa; }
+    ::-webkit-scrollbar-thumb        { background: #d3a6e5; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover  { background: #6f4a79; }
+
+    /* ---- Canvas Three.js Hero ---- */
+    #hero-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: none; /* cursor customizado */
+    }
+
+    /* ---- Cursor personalizado ---- */
+    #cursor {
+      position: fixed;
+      width: 12px;
+      height: 12px;
+      background: #6f4a79;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: width 0.2s, height 0.2s, background 0.2s;
+      mix-blend-mode: multiply;
+    }
+    #cursor-ring {
+      position: fixed;
+      width: 36px;
+      height: 36px;
+      border: 1.5px solid #6f4a7966;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: width 0.35s ease, height 0.35s ease, transform 0.1s ease;
+    }
+    body:hover #cursor-ring { opacity: 1; }
+
+    /* ---- Tipografia refinada ---- */
+    .title-serif {
+      font-family: 'Playfair Display', Georgia, serif;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .label-tag {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.65rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    /* ---- Efeito Tilt nos cards ---- */
+    .tilt-card {
+      transform-style: preserve-3d;
+      transition: transform 0.15s ease-out, box-shadow 0.3s ease;
+      will-change: transform;
+    }
+    .tilt-card:hover { box-shadow: 0 20px 40px -8px rgba(111,74,121,0.2); }
+    .tilt-card-inner {
+      transform: translateZ(20px);
+      transition: transform 0.15s ease-out;
+    }
+
+    /* ---- Logo circular com fallback ---- */
+    .logo-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid rgba(211,166,229,0.4);
+      background: linear-gradient(135deg, #d3a6e5, #6f4a79);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .logo-circle img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* ---- Shimmer (carregamento elegante) ---- */
+    .shimmer-effect {
+      background: linear-gradient(90deg, #f9f2fa 25%, #efe5f5 50%, #f9f2fa 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.8s infinite;
+    }
+
+    /* ---- Barra de Progresso (gamificação) ---- */
+    #progress-bar-fill {
+      transition: width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* ---- Drawer Carrinho ---- */
+    #cart-drawer {
+      transform: translateX(100%);
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #cart-drawer.open {
+      transform: translateX(0);
+    }
+    #cart-overlay {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+    #cart-overlay.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    /* ---- Campos de formulário elegantes ---- */
+    .elegant-input {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1.5px solid #d3a6e540;
+      border-radius: 12px;
+      background: #f9f2fa;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.875rem;
+      color: #1a0f20;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .elegant-input:focus {
+      border-color: #6f4a79;
+      box-shadow: 0 0 0 3px rgba(111,74,121,0.1);
+    }
+    .elegant-input.error {
+      border-color: #e05555;
+      animation: inputError 0.4s ease;
+    }
+    @keyframes inputError {
+      0%, 100% { transform: translateX(0); }
+      25%       { transform: translateX(-5px); border-color: #e05555; }
+      75%       { transform: translateX(5px);  border-color: #e05555; }
+    }
+
+    /* ---- Botão Adicionado (feedback verde) ---- */
+    .btn-added {
+      background-color: #2d7a4f !important;
+      border-color: #2d7a4f !important;
+      color: white !important;
+      transition: all 0.3s ease !important;
+    }
+
+    /* ---- Separador ornamental ---- */
+    .ornament-divider::before,
+    .ornament-divider::after {
+      content: '— ';
+      color: #d3a6e5;
+      font-style: italic;
+    }
+
+    /* ---- Seções ocultas para animação de entrada ---- */
+    .reveal-section { opacity: 0; transform: translateY(40px); }
+
+    /* ---- Modal de opcionais ---- */
+    #options-modal {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    #options-modal.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+    #options-modal-content {
+      transform: translateY(20px) scale(0.97);
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
+      opacity: 0;
+    }
+    #options-modal.open #options-modal-content {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+
+    /* ---- Ribbon de destaque no card ---- */
+    .ribbon {
+      position: absolute;
+      top: 12px;
+      left: -4px;
+      background: #6f4a79;
+      color: white;
+      font-size: 0.6rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 0 4px 4px 0;
+      box-shadow: 2px 2px 6px rgba(111,74,121,0.3);
+    }
+    .ribbon::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: -4px;
+      border-left: 4px solid #4a3050;
+      border-bottom: 4px solid transparent;
+    }
+
+    /* ---- Scroll indicator ---- */
+    .scroll-indicator {
+      animation: bounce 2s infinite;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(8px); }
+    }
+
+    /* ---- Partícula de adição ao carrinho ---- */
+    .cart-particle {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      background: #6f4a79;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9997;
+    }
+
+    /* ---- Texto em gradiente lilás ---- */
+    .gradient-text {
+      background: linear-gradient(135deg, #6f4a79, #d3a6e5);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* ---- Mobile: ajuste navbar ---- */
+    @media (max-width: 640px) {
+      #hero-canvas { opacity: 0.6; }
+      .hero-text-block { position: relative; z-index: 10; }
+    }
+
+    /* ---- Item no carrinho: enter animation ---- */
+    .cart-item-enter {
+      animation: cartItemEnter 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    @keyframes cartItemEnter {
+      from { opacity: 0; transform: translateX(30px) scale(0.9); }
+      to   { opacity: 1; transform: translateX(0)    scale(1);   }
+    }
+  </style>
+</head>
+
+<body class="bg-brand-surface text-brand-dark">
+
+  <!-- ==========================================
+       CURSOR CUSTOMIZADO
+       ========================================== -->
+  <div id="cursor"></div>
+  <div id="cursor-ring"></div>
+
+  <!-- ==========================================
+       OVERLAY DO CARRINHO
+       ========================================== -->
+  <div
+    id="cart-overlay"
+    class="fixed inset-0 bg-brand-dark/30 backdrop-blur-sm z-40"
+    onclick="closeCart()"
+  ></div>
+
+  <!-- ==========================================
+       OVERLAY DO MODAL DE OPCIONAIS
+       ========================================== -->
+  <div
+    id="options-modal"
+    class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4"
+  >
+    <!-- Fundo clicável para fechar -->
+    <div class="absolute inset-0 bg-brand-dark/40 backdrop-blur-sm" onclick="closeOptionsModal()"></div>
+
+    <!-- Conteúdo do Modal -->
+    <div
+      id="options-modal-content"
+      class="relative w-full max-w-md bg-brand-surface rounded-2xl shadow-luxury overflow-hidden"
+      style="max-height: 90vh; overflow-y: auto;"
+    >
+      <!-- Header do Modal -->
+      <div class="sticky top-0 bg-brand-surface/95 backdrop-blur-sm px-6 py-4 border-b border-brand-accent/20 flex items-center justify-between z-10">
+        <div>
+          <p class="label-tag text-brand-cta">Personalizar</p>
+          <h3 id="modal-product-name" class="title-serif text-xl text-brand-dark mt-0.5">Nome do Produto</h3>
+        </div>
+        <button onclick="closeOptionsModal()" class="w-9 h-9 flex items-center justify-center rounded-full bg-brand-light hover:bg-brand-accent/30 transition-colors">
+          <i data-lucide="x" class="w-4 h-4 text-brand-muted"></i>
+        </button>
+      </div>
+
+      <!-- Body do Modal (preenchido dinamicamente) -->
+      <div id="modal-body" class="px-6 py-5 space-y-4">
+        <!-- Injetado via JS -->
+      </div>
+
+      <!-- Footer do Modal -->
+      <div class="sticky bottom-0 bg-brand-surface/95 backdrop-blur-sm px-6 py-4 border-t border-brand-accent/20">
+        <div class="flex items-center justify-between mb-3">
+          <span class="font-sans text-sm text-brand-muted">Total selecionado:</span>
+          <span id="modal-total" class="font-serif text-lg font-medium text-brand-dark">R$ 0,00</span>
+        </div>
+        <button
+          id="modal-add-btn"
+          onclick="confirmAddToCart()"
+          class="w-full py-3.5 bg-brand-cta text-white rounded-xl font-sans font-medium text-sm tracking-wide hover:bg-brand-dark transition-all duration-300 flex items-center justify-center gap-2"
+        >
+          <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+          Adicionar à Caixa
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       DRAWER DO CARRINHO ("Sua Caixa")
+       ========================================== -->
+  <div
+    id="cart-drawer"
+    class="fixed top-0 right-0 h-full w-full sm:w-[420px] bg-white z-50 flex flex-col shadow-luxury"
+  >
+    <!-- Header do Drawer -->
+    <div class="px-6 py-5 border-b border-brand-accent/20 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-brand-light flex items-center justify-center">
+          <i data-lucide="gift" class="w-4 h-4 text-brand-cta"></i>
+        </div>
+        <div>
+          <h2 class="font-serif text-lg text-brand-dark leading-tight">Sua Caixa</h2>
+          <p id="cart-item-count-label" class="font-sans text-xs text-brand-muted">0 itens selecionados</p>
+        </div>
+      </div>
+      <button onclick="closeCart()" class="w-9 h-9 flex items-center justify-center rounded-full hover:bg-brand-light transition-colors">
+        <i data-lucide="x" class="w-4 h-4 text-brand-muted"></i>
+      </button>
+    </div>
+
+    <!-- Barra de Progresso (Gamificação/Escassez) -->
+    <div class="px-6 py-3 bg-gradient-to-r from-brand-light to-brand-surface border-b border-brand-accent/20">
+      <div class="flex items-center justify-between mb-1.5">
+        <p class="font-sans text-xs text-brand-muted" id="progress-label">Adicione 4 doces para <strong class="text-brand-cta">Embalagem Premium 🎁</strong></p>
+        <span id="progress-count" class="label-tag text-brand-muted">0/4</span>
+      </div>
+      <div class="h-1.5 bg-brand-accent/20 rounded-full overflow-hidden">
+        <div id="progress-bar-fill" class="h-full bg-gradient-to-r from-brand-cta to-brand-accent rounded-full" style="width:0%"></div>
+      </div>
+    </div>
+
+    <!-- Lista de Itens (scrollável) -->
+    <div id="cart-items-list" class="flex-1 overflow-y-auto px-6 py-4 space-y-3">
+      <!-- Estado vazio -->
+      <div id="cart-empty-state" class="flex flex-col items-center justify-center py-16 text-center">
+        <div class="w-20 h-20 rounded-full bg-brand-light flex items-center justify-center mb-4">
+          <i data-lucide="heart" class="w-8 h-8 text-brand-accent"></i>
+        </div>
+        <p class="font-serif text-xl text-brand-dark mb-1">Sua caixa está vazia</p>
+        <p class="font-sans text-sm text-brand-muted">Adicione nossos doces artesanais<br/>e crie um momento especial.</p>
+      </div>
+    </div>
+
+    <!-- Footer do Drawer (Subtotal + Checkout) -->
+    <div class="border-t border-brand-accent/20 bg-white">
+      <!-- Subtotal -->
+      <div class="px-6 py-4 flex items-center justify-between">
+        <span class="font-sans text-sm text-brand-muted">Subtotal</span>
+        <span id="cart-subtotal" class="font-serif text-xl text-brand-dark font-medium">R$ 0,00</span>
+      </div>
+
+      <!-- Formulário de Checkout (oculto inicialmente) -->
+      <div id="checkout-form" class="hidden px-6 pb-4 space-y-3">
+        <input
+          id="checkout-name"
+          type="text"
+          placeholder="Seu nome completo"
+          class="elegant-input"
+        />
+        <textarea
+          id="checkout-address"
+          placeholder="Endereço para entrega ou 'Retirada no ateliê'"
+          rows="2"
+          class="elegant-input resize-none"
+          style="font-family: 'DM Sans', sans-serif;"
+        ></textarea>
+      </div>
+
+      <!-- Botão de Ação Principal -->
+      <div class="px-6 pb-6">
+        <button
+          id="checkout-btn"
+          onclick="handleCheckout()"
+          class="w-full py-4 bg-brand-cta text-white rounded-xl font-sans font-medium tracking-wide hover:bg-brand-dark active:scale-[0.98] transition-all duration-200 flex items-center justify-center gap-2"
+        >
+          <i data-lucide="arrow-right" class="w-4 h-4" id="checkout-icon"></i>
+          <span id="checkout-btn-text">Avançar</span>
+        </button>
+        <p class="text-center font-sans text-xs text-brand-muted mt-3 flex items-center justify-center gap-1.5">
+          <i data-lucide="lock" class="w-3 h-3"></i>
+          Pedido via WhatsApp · 100% seguro
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       NAVBAR
+       ========================================== -->
+  <nav
+    id="navbar"
+    class="fixed top-0 left-0 right-0 z-30 px-6 lg:px-12 py-4 flex items-center justify-between transition-all duration-300"
+  >
+    <!-- Logo -->
+    <a href="#" class="flex items-center gap-3 group">
+      <div class="logo-circle">
+        <img
+          src="image_f95094.jpg"
+          alt="Seu Doce Ateliê"
+          onerror="this.style.display='none'; this.parentElement.querySelector('.logo-fallback').style.display='flex';"
+        />
+        <!-- Fallback caso a imagem não carregue -->
+        <span class="logo-fallback hidden items-center justify-center text-white font-serif text-sm font-bold">SD</span>
+      </div>
+      <div class="hidden sm:block">
+        <p class="font-serif text-base font-medium text-brand-dark group-hover:text-brand-cta transition-colors leading-tight">Seu Doce Ateliê</p>
+        <p class="label-tag text-brand-muted" style="font-size:0.58rem;">Confeitaria Artesanal</p>
+      </div>
+    </a>
+
+    <!-- Links centrais (desktop) -->
+    <div class="hidden md:flex items-center gap-8">
+      <a href="#products" class="font-sans text-sm text-brand-muted hover:text-brand-cta transition-colors">Cardápio</a>
+      <a href="#story" class="font-sans text-sm text-brand-muted hover:text-brand-cta transition-colors">Nossa História</a>
+      <a href="#contact" class="font-sans text-sm text-brand-muted hover:text-brand-cta transition-colors">Contato</a>
+    </div>
+
+    <!-- Botão Carrinho -->
+    <button
+      onclick="openCart()"
+      id="cart-btn"
+      class="relative flex items-center gap-2 bg-white/80 backdrop-blur-sm border border-brand-accent/30 rounded-full px-4 py-2 hover:bg-brand-light hover:border-brand-accent transition-all duration-300 shadow-card"
+    >
+      <i data-lucide="shopping-bag" class="w-4 h-4 text-brand-cta"></i>
+      <span class="font-sans text-sm font-medium text-brand-dark hidden sm:inline">Minha Caixa</span>
+      <!-- Badge contador -->
+      <span
+        id="cart-badge"
+        class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-brand-cta text-white text-xs flex items-center justify-center font-sans font-medium leading-none opacity-0 scale-0 transition-all duration-300"
+      >0</span>
+    </button>
+  </nav>
+
+  <!-- ==========================================
+       HERO SECTION (Three.js Sensorial)
+       ========================================== -->
+  <section
+    id="hero"
+    class="relative min-h-screen flex items-center justify-center overflow-hidden bg-brand-dark"
+  >
+    <!-- Canvas Three.js (background) -->
+    <canvas id="hero-canvas"></canvas>
+
+    <!-- Gradiente de sobreposição sutil -->
+    <div class="absolute inset-0 bg-gradient-to-b from-brand-dark/20 via-transparent to-brand-dark/60 pointer-events-none z-10"></div>
+
+    <!-- Conteúdo Textual do Hero -->
+    <div class="hero-text-block relative z-20 text-center px-6 max-w-4xl mx-auto">
+      <!-- Tag superior -->
+      <div id="hero-tag" class="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm border border-white/20 rounded-full px-4 py-1.5 mb-6 opacity-0">
+        <span class="w-1.5 h-1.5 rounded-full bg-brand-accent"></span>
+        <span class="label-tag text-brand-accent">Confeitaria Artesanal · Feito com Amor</span>
+      </div>
+
+      <!-- Título principal -->
+      <h1 id="hero-title" class="title-serif text-5xl sm:text-6xl lg:text-7xl text-white mb-5 opacity-0" style="text-shadow: 0 2px 40px rgba(211,166,229,0.3);">
+        Cada Mordida é<br/>
+        <em class="gradient-text not-italic" style="-webkit-text-fill-color: initial; background: linear-gradient(90deg, #d3a6e5, #f0d5ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">uma Obra de Arte</em>
+      </h1>
+
+      <!-- Subtítulo -->
+      <p id="hero-subtitle" class="font-sans text-base sm:text-lg text-white/70 max-w-xl mx-auto leading-relaxed mb-8 opacity-0">
+        Doces artesanais criados com ingredientes selecionados,<br class="hidden sm:inline"/>
+        técnicas refinadas e uma paixão irresistível pelo que fazemos.
+      </p>
+
+      <!-- CTAs -->
+      <div id="hero-ctas" class="flex flex-col sm:flex-row items-center justify-center gap-3 opacity-0">
+        <a
+          href="#products"
+          class="inline-flex items-center gap-2 bg-brand-cta hover:bg-white hover:text-brand-cta text-white rounded-full px-7 py-3.5 font-sans font-medium text-sm tracking-wide transition-all duration-300 shadow-luxury"
+        >
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          Ver o Cardápio
+        </a>
+        <a
+          href="#story"
+          class="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-full px-7 py-3.5 font-sans font-medium text-sm tracking-wide transition-all duration-300 backdrop-blur-sm"
+        >
+          Nossa História
+          <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+        </a>
+      </div>
+    </div>
+
+    <!-- Indicador de Scroll -->
+    <div class="absolute bottom-8 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2 opacity-60">
+      <span class="label-tag text-white/50">Deslize para explorar</span>
+      <div class="scroll-indicator w-5 h-8 border border-white/30 rounded-full flex items-start justify-center p-1">
+        <div class="w-1 h-2 bg-white/50 rounded-full"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       FAIXA DE DIFERENCIAIS (Social Proof)
+       ========================================== -->
+  <section class="bg-brand-cta py-4 overflow-hidden">
+    <div class="flex gap-12 animate-[marquee_25s_linear_infinite] whitespace-nowrap">
+      <!-- Itens repetidos para efeito marquee contínuo -->
+      <span class="label-tag text-white/80 flex items-center gap-2"><i data-lucide="heart" class="w-3 h-3 text-brand-accent"></i>Ingredientes Selecionados</span>
+      <span class="label-tag text-white/80 flex items-center gap-2"><i data-lucide="star" class="w-3 h-3 text-brand-accent"></i>Feito com Amor</span>
+      <span class="label-tag text-white/80 flex items-center gap-2"><i data-lucide="award" class="w-3 h-3 text-brand-accent"></i>Receitas Exclusivas</span>
+      <span class="label-tag text-white/80 flex items-center gap-2"><i data-lucide="package" class="w-3 h-3 text-brand-accent"></i>Embalagem Premium</span>
+      <span class="label-tag text-white/80 flex items-center gap-2"><i data-lucide="clock" class="w-3 h-3 text-brand-accent"></i>Entrega Artesanal</span>
+      <span class="label-tag text-white/80 flex items-center gap-2"><i data-lucide="heart" class="w-3 h-3 text-brand-accent"></i>Ingredientes Selecionados</span>
+      <span class="label-tag text-white/80 flex items-center gap-2"><i data-lucide="star" class="w-3 h-3 text-brand-accent"></i>Feito com Amor</span>
+      <span class="label-tag text-white/80 flex items-center gap-2"><i data-lucide="award" class="w-3 h-3 text-brand-accent"></i>Receitas Exclusivas</span>
+      <span class="label-tag text-white/80 flex items-center gap-2"><i data-lucide="package" class="w-3 h-3 text-brand-accent"></i>Embalagem Premium</span>
+      <span class="label-tag text-white/80 flex items-center gap-2"><i data-lucide="clock" class="w-3 h-3 text-brand-accent"></i>Entrega Artesanal</span>
+    </div>
+  </section>
+  <style>
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+  </style>
+
+  <!-- ==========================================
+       SEÇÃO DE PRODUTOS (#products)
+       ========================================== -->
+  <section id="products" class="py-24 lg:py-32 px-6 lg:px-12 max-w-7xl mx-auto">
+
+    <!-- Cabeçalho da Seção -->
+    <div class="reveal-section text-center max-w-xl mx-auto mb-16">
+      <p class="label-tag text-brand-cta mb-3">Cardápio Artesanal</p>
+      <h2 class="title-serif text-4xl sm:text-5xl text-brand-dark mb-4">
+        Delícias que<br/>
+        <em>criam memórias</em>
+      </h2>
+      <p class="font-sans text-brand-muted leading-relaxed">
+        Cada produto é feito com atenção obsessiva aos detalhes. Do chocolate selecionado à embalagem — tudo pensado para encantar.
+      </p>
+    </div>
+
+    <!-- Grid de Produtos (gerado por JS) -->
+    <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+      <!-- Cards injetados dinamicamente -->
+    </div>
+  </section>
+
+  <!-- ==========================================
+       SEÇÃO "NOSSA HISTÓRIA" (#story)
+       ========================================== -->
+  <section id="story" class="py-24 bg-brand-dark overflow-hidden">
+    <div class="max-w-6xl mx-auto px-6 lg:px-12">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+
+        <!-- Coluna de texto -->
+        <div class="reveal-section">
+          <p class="label-tag text-brand-accent mb-4">Nossa História</p>
+          <h2 class="title-serif text-4xl sm:text-5xl text-white mb-6 leading-tight">
+            Um ateliê nascido<br/>
+            <em class="text-brand-accent">da paixão</em>
+          </h2>
+          <p class="font-sans text-white/60 leading-relaxed mb-5">
+            Tudo começou com uma receita de família, uma cozinha pequena e um sonho grande. Hoje, cada doce que sai do nosso ateliê carrega a mesma atenção e carinho do primeiro dia.
+          </p>
+          <p class="font-sans text-white/60 leading-relaxed mb-8">
+            Trabalhamos apenas com ingredientes de alta qualidade, porque acreditamos que uma boa confeitaria começa antes mesmo de ligar o forno.
+          </p>
+          <div class="flex flex-wrap gap-6">
+            <div class="text-center">
+              <p class="font-serif text-3xl text-brand-accent font-medium">500+</p>
+              <p class="font-sans text-xs text-white/40 mt-1">Clientes felizes</p>
+            </div>
+            <div class="w-px bg-white/10 self-stretch hidden sm:block"></div>
+            <div class="text-center">
+              <p class="font-serif text-3xl text-brand-accent font-medium">12</p>
+              <p class="font-sans text-xs text-white/40 mt-1">Receitas exclusivas</p>
+            </div>
+            <div class="w-px bg-white/10 self-stretch hidden sm:block"></div>
+            <div class="text-center">
+              <p class="font-serif text-3xl text-brand-accent font-medium">100%</p>
+              <p class="font-sans text-xs text-white/40 mt-1">Artesanal</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Coluna visual (canvas 3D decorativo) -->
+        <div class="reveal-section relative flex items-center justify-center">
+          <div class="relative">
+            <!-- Círculo decorativo de fundo -->
+            <div class="w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-gradient-to-br from-brand-cta/20 to-brand-accent/10 border border-brand-accent/10 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"></div>
+            <!-- Logo circular grande -->
+            <div class="logo-circle" style="width:200px;height:200px;border-width:3px;border-color:rgba(211,166,229,0.3); position:relative;">
+              <img
+                src="image_f95094.jpg"
+                alt="Seu Doce Ateliê"
+                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+              />
+              <span class="logo-fallback hidden items-center justify-center text-white font-serif text-4xl font-bold w-full h-full">SDA</span>
+            </div>
+            <!-- Elementos flutuantes decorativos -->
+            <div class="absolute -top-4 -right-4 w-12 h-12 rounded-full bg-brand-accent/20 border border-brand-accent/30 flex items-center justify-center animate-float">
+              <i data-lucide="star" class="w-5 h-5 text-brand-accent"></i>
+            </div>
+            <div class="absolute -bottom-6 -left-4 w-10 h-10 rounded-full bg-brand-cta/20 border border-brand-cta/30 flex items-center justify-center animate-float" style="animation-delay: 2s;">
+              <i data-lucide="heart" class="w-4 h-4 text-brand-cta"></i>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       SEÇÃO DE DEPOIMENTOS
+       ========================================== -->
+  <section class="py-20 bg-brand-light px-6">
+    <div class="max-w-5xl mx-auto">
+      <div class="reveal-section text-center mb-12">
+        <p class="label-tag text-brand-cta mb-3">Depoimentos</p>
+        <h2 class="title-serif text-3xl sm:text-4xl text-brand-dark">O que nossos clientes dizem</h2>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 reveal-section">
+        <!-- Depoimento 1 -->
+        <div class="bg-white rounded-2xl p-6 shadow-card">
+          <div class="flex gap-1 mb-3">
+            <i data-lucide="star" class="w-4 h-4 fill-brand-accent text-brand-accent"></i>
+            <i data-lucide="star" class="w-4 h-4 fill-brand-accent text-brand-accent"></i>
+            <i data-lucide="star" class="w-4 h-4 fill-brand-accent text-brand-accent"></i>
+            <i data-lucide="star" class="w-4 h-4 fill-brand-accent text-brand-accent"></i>
+            <i data-lucide="star" class="w-4 h-4 fill-brand-accent text-brand-accent"></i>
+          </div>
+          <p class="font-sans text-sm text-brand-muted leading-relaxed mb-4">"O Coração Lapidado com Nutella foi a melhor decisão da minha vida. Minha filha amou demais!"</p>
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-full bg-brand-light flex items-center justify-center">
+              <span class="font-serif text-xs text-brand-cta font-medium">A</span>
+            </div>
+            <div>
+              <p class="font-sans text-xs font-medium text-brand-dark">Ana Paula</p>
+              <p class="font-sans text-xs text-brand-muted">Cliente fiel</p>
+            </div>
+          </div>
+        </div>
+        <!-- Depoimento 2 -->
+        <div class="bg-white rounded-2xl p-6 shadow-card">
+          <div class="flex gap-1 mb-3">
+            <i data-lucide="star" class="w-4 h-4 fill-brand-accent text-brand-accent"></i>
+            <i data-lucide="star" class="w-4 h-4 fill-brand-accent text-brand-accent"></i>
+            <i data-lucide="star" class="w-4 h-4 fill-brand-accent text-brand-accent"></i>
+            <i data-lucide="star" class="w-4 h-4 fill-brand-accent text-brand-accent"></i>
+            <i data-lucide="star" class="w-4 h-4 fill-brand-accent text-brand-accent"></i>
+          </div>
+          <p class="font-sans text-sm text-brand-muted leading-relaxed mb-4">"Pedi os cookies para o aniversário e todo mundo ficou louco. Já estou fazendo o segundo pedido!"</p>
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-full bg-brand-light flex items-center justify-center">
+              <span class="font-serif text-xs text-brand-cta font-medium">M</span>
+            </div>
+            <div>
+              <p class="font-sans text-xs font-medium text-brand-dark">Marcos Silva</p>
+              <p class="font-sans text-xs text-brand-muted">Novo cliente</p>
+            </div>
+          </div>
+        </div>
+        <!-- Depoimento 3 -->
+        <div class="bg-white rounded-2xl p-6 shadow-card">
+          <div class="flex gap-1 mb-3">
+            <i data-lucide="star" class="w-4 h-4 fill-brand-accent text-brand-accent"></i>
+            <i data-lucide="star" class="w-4 h-4 fill-brand-accent text-brand-accent"></i>
+            <i data-lucide="star" class="w-4 h-4 fill-brand-accent text-brand-accent"></i>
+            <i data-lucide="star" class="w-4 h-4 fill-brand-accent text-brand-accent"></i>
+            <i data-lucide="star" class="w-4 h-4 fill-brand-accent text-brand-accent"></i>
+          </div>
+          <p class="font-sans text-sm text-brand-muted leading-relaxed mb-4">"A fatia de maracujá com chocolate é simplesmente divina. Nível de uma confeitaria gourmet!"</p>
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-full bg-brand-light flex items-center justify-center">
+              <span class="font-serif text-xs text-brand-cta font-medium">J</span>
+            </div>
+            <div>
+              <p class="font-sans text-xs font-medium text-brand-dark">Juliana Costa</p>
+              <p class="font-sans text-xs text-brand-muted">Cliente recorrente</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       FOOTER
+       ========================================== -->
+  <footer id="contact" class="bg-brand-dark py-16 px-6 lg:px-12">
+    <div class="max-w-5xl mx-auto">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-10 mb-12">
+        <!-- Coluna 1: Marca -->
+        <div>
+          <div class="flex items-center gap-3 mb-4">
+            <div class="logo-circle" style="width:52px;height:52px;">
+              <img src="image_f95094.jpg" alt="Seu Doce Ateliê" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"/>
+              <span class="logo-fallback hidden items-center justify-center text-white font-serif text-base font-bold w-full h-full">SD</span>
+            </div>
+            <div>
+              <p class="font-serif text-white text-base">Seu Doce Ateliê</p>
+              <p class="label-tag text-brand-muted" style="font-size:0.58rem;">Confeitaria Artesanal</p>
+            </div>
+          </div>
+          <p class="font-sans text-sm text-white/40 leading-relaxed">
+            Criando momentos doces e memórias que duram para sempre. Feito com amor e ingredientes selecionados.
+          </p>
+        </div>
+        <!-- Coluna 2: Navegação -->
+        <div>
+          <p class="label-tag text-brand-accent mb-4">Explorar</p>
+          <ul class="space-y-2.5">
+            <li><a href="#products" class="font-sans text-sm text-white/40 hover:text-white transition-colors">Cardápio</a></li>
+            <li><a href="#story" class="font-sans text-sm text-white/40 hover:text-white transition-colors">Nossa História</a></li>
+            <li><a href="#" onclick="openCart()" class="font-sans text-sm text-white/40 hover:text-white transition-colors">Minha Caixa</a></li>
+          </ul>
+        </div>
+        <!-- Coluna 3: Contato -->
+        <div>
+          <p class="label-tag text-brand-accent mb-4">Fale Conosco</p>
+          <a
+            href="https://wa.me/5531999999999"
+            target="_blank"
+            class="inline-flex items-center gap-2 bg-[#25D366]/10 hover:bg-[#25D366]/20 border border-[#25D366]/20 text-[#25D366] rounded-full px-4 py-2 font-sans text-sm transition-all duration-300 mb-3"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+            </svg>
+            (31) 99999-9999
+          </a>
+          <p class="font-sans text-sm text-white/40">
+            Pedidos e dúvidas<br/>
+            <span class="text-brand-accent/70">seg–sáb, 8h às 19h</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="border-t border-white/10 pt-8 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <p class="font-sans text-xs text-white/25">© 2024 Seu Doce Ateliê. Todos os direitos reservados.</p>
+        <p class="font-sans text-xs text-white/25 flex items-center gap-1.5">
+          Feito com <i data-lucide="heart" class="w-3 h-3 text-brand-accent"></i> e muito açúcar
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==========================================
+       JAVASCRIPT PRINCIPAL
+       ========================================== -->
+  <script>
+  // ============================================
+  // 1. DADOS DO CARDÁPIO (Array de Produtos)
+  //    Fonte de Verdade — toda a lógica parte daqui
+  // ============================================
+  const CATALOG = [
+    {
+      id: 'fatia-cenoura',
+      name: 'Fatia Cenoura & Brigadeiro',
+      category: 'Fatias de Bolo',
+      price: 18.00,
+      description: 'Um clássico reconfortante: massa de cenoura fofinha coberta com brigadeiro cremoso e granulado crocante.',
+      sensory: 'Cremoso · Reconfortante · Clássico',
+      emoji: '🍰',
+      ribbon: 'Mais Pedido',
+      minQty: 1,
+      options: [
+        { id: 'bolo-completo', label: 'Levar Bolo Completo', price: 112.00, type: 'upgrade' }
+      ]
+    },
+    {
+      id: 'fatia-maracuja',
+      name: 'Fatia Maracujá & Chocolate',
+      category: 'Fatias de Bolo',
+      price: 19.00,
+      description: 'O contraste perfeito: a acidez vibrante do maracujá encontra a intensidade do chocolate belga.',
+      sensory: 'Ácido · Intenso · Surpreendente',
+      emoji: '🍫',
+      ribbon: null,
+      minQty: 1,
+      options: [
+        { id: 'bolo-completo', label: 'Levar Bolo Completo', price: 121.00, type: 'upgrade' }
+      ]
+    },
+    {
+      id: 'fatia-meio-amargo',
+      name: 'Fatia Intenso Meio Amargo',
+      category: 'Fatias de Bolo',
+      price: 20.00,
+      description: 'Para os amantes do chocolate verdadeiro. Ganache sedosa e textura úmida que derrete na boca.',
+      sensory: 'Intenso · Sofisticado · Marcante',
+      emoji: '🍫',
+      ribbon: 'Premium',
+      minQty: 1,
+      options: [
+        { id: 'bolo-completo', label: 'Levar Bolo Completo', price: 130.00, type: 'upgrade' }
+      ]
+    },
+    {
+      id: 'fatia-brigadeiro',
+      name: 'Fatia Brigadeiro Clássico',
+      category: 'Fatias de Bolo',
+      price: 18.00,
+      description: 'A essência da confeitaria brasileira elevada ao nível artesanal. Brigadeiro caseiro generoso.',
+      sensory: 'Doce · Aveludado · Nostálgico',
+      emoji: '🧁',
+      ribbon: null,
+      minQty: 1,
+      options: [
+        { id: 'bolo-completo', label: 'Levar Bolo Completo', price: 112.00, type: 'upgrade' }
+      ]
+    },
+    {
+      id: 'cookie',
+      name: 'Cookie Tradicional',
+      category: 'Cookies',
+      price: 12.00,
+      description: 'Crocante por fora, macio por dentro. Gotas de chocolate belga em cada mordida.',
+      sensory: 'Crocante · Macio · Irresistível',
+      emoji: '🍪',
+      ribbon: 'Favorito',
+      minQty: 1,
+      options: [
+        { id: 'nutella',     label: 'Coração de Nutella',    price: 4.50, type: 'recheio' },
+        { id: 'brigadeiro',  label: 'Coração de Brigadeiro', price: 3.50, type: 'recheio' }
+      ]
+    },
+    {
+      id: 'coracao',
+      name: 'Coração Lapidado',
+      category: 'Especiais',
+      price: 45.00,
+      description: 'Uma escultura de chocolate com recheio surpreendente. O presente perfeito para quem você ama.',
+      sensory: 'Luxuoso · Presente Perfeito · Emocionante',
+      emoji: '💜',
+      ribbon: 'Exclusivo',
+      minQty: 1,
+      options: [
+        { id: 'nutella',       label: 'Recheio: Nutella',          price: 10.00, type: 'recheio' },
+        { id: 'ninho',         label: 'Recheio: Brig. de Ninho',   price: 8.00,  type: 'recheio' },
+        { id: 'choco',         label: 'Recheio: Brig. Chocolate',  price: 8.00,  type: 'recheio' }
+      ]
+    },
+    {
+      id: 'doces-finos',
+      name: 'Coleção Doces Finos',
+      category: 'Coleções',
+      price: 5.50,
+      description: 'Doces finos artesanais em miniatura — a degustação ideal para celebrações especiais.',
+      sensory: 'Delicado · Elegante · Para Celebrar',
+      emoji: '✨',
+      ribbon: 'Mín. 4 un.',
+      minQty: 4, /* Pedido mínimo de 4 unidades */
+      options: [
+        /* Sabores: preço R$0.00 — não exibir "+R$0,00" */
+        { id: 'maracuja',    label: 'Maracujá',    price: 0, type: 'sabor' },
+        { id: 'brigadeiro',  label: 'Brigadeiro',  price: 0, type: 'sabor' },
+        { id: 'ninho',       label: 'Leite Ninho', price: 0, type: 'sabor' },
+        { id: 'ovomaltine',  label: 'Ovomaltine',  price: 0, type: 'sabor' }
+      ]
+    }
+  ];
+
+  // ============================================
+  // 2. ESTADO DO CARRINHO
+  //    Gerenciado de forma reativa com getters
+  // ============================================
+  let cartState = {
+    items: [],   /* Array de { product, selectedOption, qty, unitPrice } */
+    isOpen: false,
+    checkoutExpanded: false
+  };
+
+  /** Calcula o total de itens (soma de qty) */
+  function cartItemCount() {
+    return cartState.items.reduce((acc, item) => acc + item.qty, 0);
+  }
+
+  /** Calcula o subtotal */
+  function cartSubtotal() {
+    return cartState.items.reduce((acc, item) => acc + (item.unitPrice * item.qty), 0);
+  }
+
+  /** Formata valor em moeda BRL */
+  function formatCurrency(value) {
+    return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  }
+
+  // ============================================
+  // 3. LÓGICA DO MODAL DE OPCIONAIS
+  // ============================================
+  let pendingProduct = null; /* Produto aguardando escolha de opcionais */
+  let pendingSelections = {};/* Opcionais selecionados pelo usuário */
+
+  /** Abre o modal de opcionais para um produto */
+  function openOptionsModal(productId) {
+    pendingProduct = CATALOG.find(p => p.id === productId);
+    if (!pendingProduct) return;
+
+    pendingSelections = {};
+
+    // Preenche o modal
+    document.getElementById('modal-product-name').textContent = pendingProduct.name;
+    renderModalBody();
+    updateModalTotal();
+
+    // Exibe o modal com animação
+    const modal = document.getElementById('options-modal');
+    modal.classList.add('open');
+
+    // Re-inicializa ícones Lucide dentro do modal
+    setTimeout(() => lucide.createIcons(), 50);
+  }
+
+  /** Fecha o modal de opcionais */
+  function closeOptionsModal() {
+    document.getElementById('options-modal').classList.remove('open');
+    pendingProduct = null;
+    pendingSelections = {};
+  }
+
+  /** Gera o HTML interno do modal de acordo com o tipo de opcionais */
+  function renderModalBody() {
+    const container = document.getElementById('modal-body');
+    if (!pendingProduct) return;
+
+    const { options, price, minQty, id: pId } = pendingProduct;
+    let html = '';
+
+    // --- Quantidade (para produtos com minQty) ---
+    const startQty = minQty || 1;
+    html += `
+      <div class="flex items-center justify-between py-3 border-b border-brand-accent/10">
+        <div>
+          <p class="font-sans text-sm font-medium text-brand-dark">Quantidade</p>
+          ${minQty > 1 ? `<p class="font-sans text-xs text-brand-muted">Mínimo de ${minQty} unidades</p>` : ''}
+        </div>
+        <div class="flex items-center gap-3">
+          <button onclick="changeModalQty(-1,'${pId}')" class="w-8 h-8 rounded-full border border-brand-accent/30 flex items-center justify-center hover:bg-brand-light transition-colors font-sans text-base text-brand-dark">−</button>
+          <span id="modal-qty-display" class="font-serif text-base font-medium text-brand-dark w-5 text-center">${startQty}</span>
+          <button onclick="changeModalQty(1,'${pId}')" class="w-8 h-8 rounded-full border border-brand-accent/30 flex items-center justify-center hover:bg-brand-light transition-colors font-sans text-base text-brand-dark">+</button>
+        </div>
+      </div>
+    `;
+    pendingSelections['qty'] = startQty;
+
+    if (!options || options.length === 0) {
+      container.innerHTML = html;
+      return;
+    }
+
+    // --- Agrupa opcionais por tipo ---
+    const byType = {};
+    options.forEach(opt => {
+      if (!byType[opt.type]) byType[opt.type] = [];
+      byType[opt.type].push(opt);
+    });
+
+    // --- Tipo: upgrade (ex: "Levar Bolo Completo") ---
+    if (byType['upgrade']) {
+      html += `<div class="mt-1"><p class="label-tag text-brand-muted mb-2">Opcional</p>`;
+      byType['upgrade'].forEach(opt => {
+        html += `
+          <label class="flex items-center justify-between p-3 rounded-xl border border-brand-accent/20 cursor-pointer hover:bg-brand-light transition-colors group" id="opt-wrap-${opt.id}">
+            <div class="flex items-center gap-2.5">
+              <input
+                type="checkbox"
+                id="opt-${pId}-${opt.id}"
+                onchange="toggleOption('${opt.id}', ${opt.price})"
+                class="accent-brand-cta w-4 h-4 cursor-pointer"
+              />
+              <span class="font-sans text-sm text-brand-dark">${opt.label}</span>
+            </div>
+            <span class="font-sans text-sm font-medium text-brand-cta">${opt.price > 0 ? '+' + formatCurrency(opt.price) : 'Incluído'}</span>
+          </label>
+        `;
+      });
+      html += '</div>';
+    }
+
+    // --- Tipo: recheio (opções exclusivas — radio) ---
+    if (byType['recheio']) {
+      html += `<div class="mt-1"><p class="label-tag text-brand-muted mb-2">Escolha o Recheio</p><div class="space-y-2">`;
+      byType['recheio'].forEach((opt, idx) => {
+        html += `
+          <label class="flex items-center justify-between p-3 rounded-xl border border-brand-accent/20 cursor-pointer hover:bg-brand-light transition-colors" id="opt-wrap-${opt.id}">
+            <div class="flex items-center gap-2.5">
+              <input
+                type="radio"
+                name="recheio-${pId}"
+                id="opt-${pId}-${opt.id}"
+                value="${opt.id}"
+                onchange="selectRadioOption('${opt.id}', ${opt.price})"
+                class="accent-brand-cta w-4 h-4 cursor-pointer"
+                ${idx === 0 ? 'checked' : ''}
+              />
+              <span class="font-sans text-sm text-brand-dark">${opt.label}</span>
+            </div>
+            <span class="font-sans text-sm font-medium text-brand-cta">${opt.price > 0 ? '+' + formatCurrency(opt.price) : ''}</span>
+          </label>
+        `;
+        if (idx === 0) {
+          pendingSelections['recheio'] = { id: opt.id, label: opt.label, price: opt.price };
+        }
+      });
+      html += '</div></div>';
+    }
+
+    // --- Tipo: sabor (checkboxes, preço 0 — multi-seleção) ---
+    if (byType['sabor']) {
+      html += `
+        <div class="mt-1">
+          <p class="label-tag text-brand-muted mb-2">Sabores</p>
+          <p class="font-sans text-xs text-brand-muted mb-3">Selecione os sabores desejados (pode misturar!)</p>
+          <div class="grid grid-cols-2 gap-2">
+      `;
+      byType['sabor'].forEach(opt => {
+        html += `
+          <label class="flex items-center gap-2 p-3 rounded-xl border border-brand-accent/20 cursor-pointer hover:bg-brand-light transition-colors" id="opt-wrap-sabor-${opt.id}">
+            <input
+              type="checkbox"
+              id="opt-sabor-${opt.id}"
+              onchange="toggleSabor('${opt.id}','${opt.label}')"
+              class="accent-brand-cta w-4 h-4 cursor-pointer"
+            />
+            <span class="font-sans text-sm text-brand-dark">${opt.label}</span>
+          </label>
+        `;
+      });
+      html += '</div></div>';
+    }
+
+    container.innerHTML = html;
+  }
+
+  /** Altera quantidade no modal */
+  function changeModalQty(delta, productId) {
+    const minQty = pendingProduct ? (pendingProduct.minQty || 1) : 1;
+    const current = pendingSelections['qty'] || minQty;
+    const newQty = Math.max(minQty, current + delta);
+    pendingSelections['qty'] = newQty;
+    const display = document.getElementById('modal-qty-display');
+    if (display) display.textContent = newQty;
+    updateModalTotal();
+  }
+
+  /** Marca/desmarca opcional checkbox (upgrade) */
+  function toggleOption(optId, price) {
+    if (pendingSelections[optId]) {
+      delete pendingSelections[optId];
+    } else {
+      const opt = pendingProduct.options.find(o => o.id === optId);
+      pendingSelections[optId] = { id: optId, label: opt.label, price };
+    }
+    updateModalTotal();
+  }
+
+  /** Seleciona opcional radio (recheio) */
+  function selectRadioOption(optId, price) {
+    const opt = pendingProduct.options.find(o => o.id === optId);
+    pendingSelections['recheio'] = { id: optId, label: opt.label, price };
+    updateModalTotal();
+  }
+
+  /** Marca/desmarca sabor */
+  function toggleSabor(optId, label) {
+    if (!pendingSelections['sabores']) pendingSelections['sabores'] = [];
+    const idx = pendingSelections['sabores'].findIndex(s => s.id === optId);
+    if (idx >= 0) {
+      pendingSelections['sabores'].splice(idx, 1);
+    } else {
+      pendingSelections['sabores'].push({ id: optId, label });
+    }
+    updateModalTotal();
+  }
+
+  /** Atualiza o total exibido no modal */
+  function updateModalTotal() {
+    if (!pendingProduct) return;
+    let total = pendingProduct.price;
+    const qty = pendingSelections['qty'] || (pendingProduct.minQty || 1);
+
+    // Soma opcionais pagos
+    Object.values(pendingSelections).forEach(sel => {
+      if (sel && sel.price) total += sel.price;
+    });
+
+    // Recheio (radio)
+    if (pendingSelections['recheio'] && pendingSelections['recheio'].price) {
+      // já somado acima via Object.values (recheio é um objeto com price)
+    }
+
+    document.getElementById('modal-total').textContent = formatCurrency(total * qty);
+  }
+
+  /** Confirmação: adiciona ao carrinho com os opcionais escolhidos */
+  function confirmAddToCart() {
+    if (!pendingProduct) return;
+
+    const qty = pendingSelections['qty'] || (pendingProduct.minQty || 1);
+    const basePrice = pendingProduct.price;
+    let optionalPrice = 0;
+    let optionDescription = '';
+    let itemKey = pendingProduct.id;
+
+    // Upgrade (checkbox) — ex: Bolo Completo
+    const upgradeKeys = Object.keys(pendingSelections).filter(k => k !== 'qty' && k !== 'recheio' && k !== 'sabores' && pendingSelections[k].price !== undefined);
+    if (upgradeKeys.length > 0) {
+      const upg = pendingSelections[upgradeKeys[0]];
+      optionalPrice += upg.price;
+      optionDescription = upg.label;
+      itemKey += `-${upg.id}`;
+    }
+
+    // Recheio (radio)
+    if (pendingSelections['recheio']) {
+      optionalPrice += pendingSelections['recheio'].price;
+      optionDescription = pendingSelections['recheio'].label;
+      itemKey += `-${pendingSelections['recheio'].id}`;
+    }
+
+    // Sabores (gratuitos)
+    if (pendingSelections['sabores'] && pendingSelections['sabores'].length > 0) {
+      optionDescription = 'Sabores: ' + pendingSelections['sabores'].map(s => s.label).join(', ');
+      itemKey += '-' + pendingSelections['sabores'].map(s => s.id).join('_');
+    }
+
+    const unitPrice = basePrice + optionalPrice;
+
+    // Verifica se já existe item idêntico no carrinho
+    const existingIdx = cartState.items.findIndex(i => i.key === itemKey);
+    if (existingIdx >= 0) {
+      cartState.items[existingIdx].qty += qty;
+    } else {
+      cartState.items.push({
+        key: itemKey,
+        product: pendingProduct,
+        optionDescription,
+        qty,
+        unitPrice
+      });
+    }
+
+    closeOptionsModal();
+    updateCartUI();
+    openCart();
+    spawnCartParticle();
+
+    // Feedback no botão do card
+    const cardBtn = document.querySelector(`[data-product-id="${pendingProduct.id}"]`);
+    if (cardBtn) {
+      const originalHTML = cardBtn.innerHTML;
+      cardBtn.innerHTML = '<i data-lucide="check" class="w-4 h-4"></i><span>Adicionado!</span>';
+      cardBtn.classList.add('btn-added');
+      lucide.createIcons({ nodes: [cardBtn] });
+      setTimeout(() => {
+        cardBtn.innerHTML = originalHTML;
+        cardBtn.classList.remove('btn-added');
+        lucide.createIcons({ nodes: [cardBtn] });
+      }, 2000);
+    }
+  }
+
+  // ============================================
+  // 4. UI DO CARRINHO
+  // ============================================
+
+  /** Abre o Drawer do Carrinho */
+  function openCart() {
+    cartState.isOpen = true;
+    document.getElementById('cart-drawer').classList.add('open');
+    document.getElementById('cart-overlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  /** Fecha o Drawer do Carrinho */
+  function closeCart() {
+    cartState.isOpen = false;
+    document.getElementById('cart-drawer').classList.remove('open');
+    document.getElementById('cart-overlay').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  /** Atualiza toda a interface do carrinho */
+  function updateCartUI() {
+    const count = cartItemCount();
+    const subtotal = cartSubtotal();
+
+    // --- Badge e contador ---
+    const badge = document.getElementById('cart-badge');
+    badge.textContent = count;
+    if (count > 0) {
+      badge.classList.remove('opacity-0', 'scale-0');
+      badge.classList.add('animate-cart-pulse');
+      setTimeout(() => badge.classList.remove('animate-cart-pulse'), 500);
+    } else {
+      badge.classList.add('opacity-0', 'scale-0');
+    }
+
+    document.getElementById('cart-item-count-label').textContent =
+      count === 0 ? '0 itens selecionados' :
+      count === 1 ? '1 item selecionado' :
+      `${count} itens selecionados`;
+
+    // --- Subtotal ---
+    document.getElementById('cart-subtotal').textContent = formatCurrency(subtotal);
+
+    // --- Barra de progresso (meta: 4 itens) ---
+    const PROGRESS_TARGET = 4;
+    const progressPct = Math.min((count / PROGRESS_TARGET) * 100, 100);
+    document.getElementById('progress-bar-fill').style.width = progressPct + '%';
+    document.getElementById('progress-count').textContent = `${Math.min(count, PROGRESS_TARGET)}/${PROGRESS_TARGET}`;
+    document.getElementById('progress-label').innerHTML =
+      count >= PROGRESS_TARGET
+        ? `🎁 <strong class="text-brand-cta">Embalagem Premium desbloqueada!</strong>`
+        : `Adicione ${PROGRESS_TARGET - count} ${PROGRESS_TARGET - count === 1 ? 'doce' : 'doces'} para <strong class="text-brand-cta">Embalagem Premium 🎁</strong>`;
+
+    // --- Lista de Itens ---
+    renderCartItems();
+  }
+
+  /** Renderiza os itens no Drawer */
+  function renderCartItems() {
+    const list = document.getElementById('cart-items-list');
+    const emptyState = document.getElementById('cart-empty-state');
+
+    if (cartState.items.length === 0) {
+      list.innerHTML = '';
+      emptyState.style.display = 'flex';
+      list.appendChild(emptyState);
+      emptyState.style.flexDirection = 'column';
+      return;
+    }
+
+    // Reconstrói a lista com animação
+    list.innerHTML = '';
+    cartState.items.forEach((item, idx) => {
+      const el = document.createElement('div');
+      el.className = 'cart-item-enter flex items-start gap-3 p-3 bg-brand-light rounded-xl';
+      el.style.animationDelay = `${idx * 0.05}s`;
+      el.innerHTML = `
+        <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-brand-accent/20 to-brand-cta/10 flex items-center justify-center flex-shrink-0 text-lg">
+          ${item.product.emoji}
+        </div>
+        <div class="flex-1 min-w-0">
+          <p class="font-sans text-sm font-medium text-brand-dark truncate">${item.product.name}</p>
+          ${item.optionDescription ? `<p class="font-sans text-xs text-brand-muted truncate">${item.optionDescription}</p>` : ''}
+          <div class="flex items-center justify-between mt-1.5">
+            <div class="flex items-center gap-2">
+              <button onclick="changeCartQty('${item.key}', -1)" class="w-6 h-6 rounded-full border border-brand-accent/30 flex items-center justify-center text-xs text-brand-muted hover:bg-white transition-colors">−</button>
+              <span class="font-sans text-xs font-medium text-brand-dark">${item.qty}</span>
+              <button onclick="changeCartQty('${item.key}', 1)" class="w-6 h-6 rounded-full border border-brand-accent/30 flex items-center justify-center text-xs text-brand-muted hover:bg-white transition-colors">+</button>
+            </div>
+            <span class="font-sans text-sm font-medium text-brand-cta">${formatCurrency(item.unitPrice * item.qty)}</span>
+          </div>
+        </div>
+        <button onclick="removeCartItem('${item.key}')" class="w-7 h-7 flex-shrink-0 flex items-center justify-center rounded-lg hover:bg-white transition-colors group">
+          <i data-lucide="trash-2" class="w-3.5 h-3.5 text-brand-muted group-hover:text-red-400 transition-colors"></i>
+        </button>
+      `;
+      list.appendChild(el);
+    });
+
+    lucide.createIcons({ nodes: Array.from(list.querySelectorAll('[data-lucide]')) });
+  }
+
+  /** Altera quantidade de item já no carrinho */
+  function changeCartQty(key, delta) {
+    const idx = cartState.items.findIndex(i => i.key === key);
+    if (idx < 0) return;
+    const minQty = cartState.items[idx].product.minQty || 1;
+    cartState.items[idx].qty = Math.max(minQty, cartState.items[idx].qty + delta);
+    if (cartState.items[idx].qty === 0) cartState.items.splice(idx, 1);
+    updateCartUI();
+  }
+
+  /** Remove item do carrinho */
+  function removeCartItem(key) {
+    cartState.items = cartState.items.filter(i => i.key !== key);
+    updateCartUI();
+  }
+
+  // ============================================
+  // 5. CHECKOUT VIA WHATSAPP
+  // ============================================
+  let checkoutStep = 'initial'; /* 'initial' | 'form' */
+
+  function handleCheckout() {
+    if (cartState.items.length === 0) return;
+
+    if (checkoutStep === 'initial') {
+      // Expande o formulário com transição suave
+      checkoutStep = 'form';
+      const form = document.getElementById('checkout-form');
+      form.classList.remove('hidden');
+      form.style.opacity = '0';
+      form.style.transform = 'translateY(10px)';
+      setTimeout(() => {
+        form.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+        form.style.opacity = '1';
+        form.style.transform = 'translateY(0)';
+      }, 10);
+
+      // Atualiza botão
+      document.getElementById('checkout-btn-text').textContent = 'Enviar via WhatsApp';
+      const icon = document.getElementById('checkout-icon');
+      icon.setAttribute('data-lucide', 'message-circle');
+      lucide.createIcons({ nodes: [icon] });
+      document.getElementById('checkout-btn').style.background = '#25D366';
+
+      return;
+    }
+
+    // --- Validação dos campos ---
+    const nameInput = document.getElementById('checkout-name');
+    const addrInput = document.getElementById('checkout-address');
+    let valid = true;
+
+    if (!nameInput.value.trim()) {
+      nameInput.classList.add('error');
+      setTimeout(() => nameInput.classList.remove('error'), 600);
+      valid = false;
+    }
+    if (!addrInput.value.trim()) {
+      addrInput.classList.add('error');
+      setTimeout(() => addrInput.classList.remove('error'), 600);
+      valid = false;
+    }
+    if (!valid) return;
+
+    // --- Monta a mensagem formatada ---
+    const nome = nameInput.value.trim();
+    const endereco = addrInput.value.trim();
+    let msg = `*🍰 Pedido — Seu Doce Ateliê*\n\n`;
+    msg += `*Cliente:* ${nome}\n`;
+    msg += `*Entrega/Retirada:* ${endereco}\n\n`;
+    msg += `*——— Itens do Pedido ———*\n`;
+
+    cartState.items.forEach(item => {
+      msg += `\n• *${item.product.name}*`;
+      if (item.optionDescription) msg += ` (${item.optionDescription})`;
+      msg += `\n  Qtd: ${item.qty} × ${formatCurrency(item.unitPrice)} = ${formatCurrency(item.unitPrice * item.qty)}\n`;
+    });
+
+    msg += `\n*——— Resumo ———*\n`;
+    msg += `Total de itens: ${cartItemCount()}\n`;
+    msg += `*Total: ${formatCurrency(cartSubtotal())}*\n\n`;
+    msg += `_Aguardo sua confirmação para separar com carinho! 💜_`;
+
+    // --- Abre WhatsApp ---
+    const phone = '5531999999999'; /* ⚠️ SUBSTITUIR PELO NÚMERO REAL */
+    const url = `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
+    window.open(url, '_blank');
+
+    // Reset do checkout para uso posterior
+    setTimeout(() => {
+      checkoutStep = 'initial';
+      document.getElementById('checkout-form').classList.add('hidden');
+      document.getElementById('checkout-btn-text').textContent = 'Avançar';
+      const icon = document.getElementById('checkout-icon');
+      icon.setAttribute('data-lucide', 'arrow-right');
+      lucide.createIcons({ nodes: [icon] });
+      document.getElementById('checkout-btn').style.background = '';
+      nameInput.value = '';
+      addrInput.value = '';
+    }, 1500);
+  }
+
+  // ============================================
+  // 6. GERAÇÃO DOS CARDS DE PRODUTOS
+  // ============================================
+  function renderProductCards() {
+    const grid = document.getElementById('products-grid');
+    if (!grid) return;
+
+    CATALOG.forEach((product, index) => {
+      const card = document.createElement('div');
+      card.className = 'tilt-card relative bg-white rounded-2xl overflow-hidden shadow-card group cursor-pointer';
+      card.style.animationDelay = `${index * 0.08}s`;
+
+      // Ribbon badge
+      const ribbonHTML = product.ribbon
+        ? `<div class="ribbon">${product.ribbon}</div>`
+        : '';
+
+      // Opções disponíveis (prévia compacta)
+      const optionsPreviewHTML = product.options && product.options.length > 0
+        ? product.options.map(opt => {
+            const priceTag = opt.price > 0 ? ` <span class="text-brand-cta font-medium">+${formatCurrency(opt.price)}</span>` : '';
+            return `<span class="inline-flex items-center gap-1 bg-brand-light text-brand-dark rounded-full px-2.5 py-0.5 font-sans text-xs">${opt.label}${priceTag}</span>`;
+          }).join(' ')
+        : '';
+
+      const minQtyBadge = product.minQty > 1
+        ? `<span class="label-tag text-brand-muted block mb-1">Pedido mínimo: ${product.minQty} unidades</span>`
+        : '';
+
+      card.innerHTML = `
+        ${ribbonHTML}
+
+        <!-- Área Visual do Produto -->
+        <div class="relative h-48 bg-gradient-to-br from-brand-light to-brand-surface flex items-center justify-center overflow-hidden">
+          <!-- Emoji do produto centralizado com efeito glow -->
+          <div class="text-7xl select-none group-hover:scale-110 transition-transform duration-500 ease-out filter drop-shadow-lg">
+            ${product.emoji}
+          </div>
+          <!-- Círculo de brilho no hover -->
+          <div class="absolute inset-0 bg-gradient-to-br from-brand-accent/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+        </div>
+
+        <!-- Informações do Produto -->
+        <div class="tilt-card-inner p-5">
+          <!-- Categoria + Nome -->
+          <p class="label-tag text-brand-muted mb-1">${product.category}</p>
+          <h3 class="font-serif text-lg text-brand-dark leading-tight mb-1 group-hover:text-brand-cta transition-colors">
+            ${product.name}
+          </h3>
+
+          <!-- Descrição Sensorial -->
+          <p class="font-sans text-xs italic text-brand-accent mb-2">${product.sensory}</p>
+
+          <!-- Descrição -->
+          <p class="font-sans text-sm text-brand-muted leading-relaxed mb-3">
+            ${product.description}
+          </p>
+
+          <!-- Mínimo de compra -->
+          ${minQtyBadge}
+
+          <!-- Opções disponíveis -->
+          ${optionsPreviewHTML ? `<div class="flex flex-wrap gap-1.5 mb-4">${optionsPreviewHTML}</div>` : '<div class="mb-4"></div>'}
+
+          <!-- Rodapé: Preço + Botão -->
+          <div class="flex items-center justify-between pt-3 border-t border-brand-accent/10">
+            <div>
+              <p class="font-sans text-xs text-brand-muted">A partir de</p>
+              <p class="font-serif text-xl font-medium text-brand-dark">${formatCurrency(product.price)}</p>
+            </div>
+            <button
+              data-product-id="${product.id}"
+              onclick="openOptionsModal('${product.id}')"
+              class="flex items-center gap-2 bg-brand-cta hover:bg-brand-dark text-white rounded-xl px-4 py-2.5 font-sans text-sm font-medium transition-all duration-300 active:scale-95"
+            >
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Adicionar</span>
+            </button>
+          </div>
+        </div>
+      `;
+
+      grid.appendChild(card);
+    });
+
+    // Inicializa ícones nos cards
+    lucide.createIcons();
+
+    // Aplica efeito Tilt
+    initTiltEffect();
+  }
+
+  // ============================================
+  // 7. EFEITO TILT NOS CARDS
+  // ============================================
+  function initTiltEffect() {
+    document.querySelectorAll('.tilt-card').forEach(card => {
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const centerX = rect.width / 2;
+        const centerY = rect.height / 2;
+        const rotateX = ((y - centerY) / centerY) * -5;
+        const rotateY = ((x - centerX) / centerX) * 5;
+        card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.01)`;
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale(1)';
+        card.style.transition = 'transform 0.5s ease';
+      });
+      card.addEventListener('mouseenter', () => {
+        card.style.transition = 'transform 0.1s ease-out';
+      });
+    });
+  }
+
+  // ============================================
+  // 8. PARTÍCULA VOANDO PARA O CARRINHO
+  // ============================================
+  function spawnCartParticle() {
+    const cartBtn = document.getElementById('cart-btn');
+    if (!cartBtn) return;
+
+    const rect = cartBtn.getBoundingClientRect();
+    const particle = document.createElement('div');
+    particle.className = 'cart-particle';
+    particle.style.left = `${window.innerWidth / 2}px`;
+    particle.style.top = `${window.innerHeight / 2}px`;
+    document.body.appendChild(particle);
+
+    const destX = rect.left + rect.width / 2;
+    const destY = rect.top + rect.height / 2;
+
+    gsap.to(particle, {
+      x: destX - window.innerWidth / 2,
+      y: destY - window.innerHeight / 2,
+      scale: 0,
+      opacity: 0,
+      duration: 0.6,
+      ease: 'power2.in',
+      onComplete: () => particle.remove()
+    });
+  }
+
+  // ============================================
+  // 9. CURSOR CUSTOMIZADO
+  // ============================================
+  (function initCursor() {
+    const cursor = document.getElementById('cursor');
+    const ring   = document.getElementById('cursor-ring');
+    let mx = 0, my = 0;
+
+    document.addEventListener('mousemove', e => {
+      mx = e.clientX;
+      my = e.clientY;
+      cursor.style.left = mx + 'px';
+      cursor.style.top  = my + 'px';
+    });
+
+    // Lag suave no anel
+    let rx = 0, ry = 0;
+    function animateRing() {
+      rx += (mx - rx) * 0.15;
+      ry += (my - ry) * 0.15;
+      ring.style.left = rx + 'px';
+      ring.style.top  = ry + 'px';
+      requestAnimationFrame(animateRing);
+    }
+    animateRing();
+
+    // Hover interativo
+    document.querySelectorAll('a, button, .tilt-card, label').forEach(el => {
+      el.addEventListener('mouseenter', () => {
+        cursor.style.width  = '20px';
+        cursor.style.height = '20px';
+        cursor.style.background = '#d3a6e5';
+        ring.style.width  = '50px';
+        ring.style.height = '50px';
+      });
+      el.addEventListener('mouseleave', () => {
+        cursor.style.width  = '12px';
+        cursor.style.height = '12px';
+        cursor.style.background = '#6f4a79';
+        ring.style.width  = '36px';
+        ring.style.height = '36px';
+      });
+    });
+  })();
+
+  // ============================================
+  // 10. NAVBAR SCROLL (transparente → branco)
+  // ============================================
+  (function initNavbar() {
+    const nav = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 80) {
+        nav.classList.add('bg-white/90', 'backdrop-blur-md', 'shadow-card');
+        nav.classList.remove('bg-transparent');
+      } else {
+        nav.classList.remove('bg-white/90', 'backdrop-blur-md', 'shadow-card');
+      }
+    });
+  })();
+
+  // ============================================
+  // 11. THREE.JS — HERO SENSORIAL (Trufa 3D + Shader)
+  //    Esfera com material GLSL simulando chocolate
+  //    brilhante com reflexos lilás, acompanha mouse
+  // ============================================
+  (function initHeroCanvas() {
+    const canvas = document.getElementById('hero-canvas');
+    if (!canvas || typeof THREE === 'undefined') return;
+
+    // --- Setup básico do Three.js ---
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(canvas.offsetWidth, canvas.offsetHeight);
+
+    const scene  = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(60, canvas.offsetWidth / canvas.offsetHeight, 0.1, 100);
+    camera.position.set(0, 0, 3);
+
+    // --- Mouse tracking normalizado ---
+    const mouse = { x: 0, y: 0 };
+    document.addEventListener('mousemove', e => {
+      mouse.x = (e.clientX / window.innerWidth  - 0.5) * 2;
+      mouse.y = (e.clientY / window.innerHeight - 0.5) * 2;
+    });
+
+    // --- Shader: simula trufa de chocolate com reflexos lilás ---
+    const vertexShader = `
+      varying vec3 vNormal;
+      varying vec3 vPosition;
+      varying vec2 vUv;
+      uniform float uTime;
+
+      void main() {
+        vNormal   = normalize(normalMatrix * normal);
+        vPosition = position;
+        vUv       = uv;
+
+        /* Distorção sutil tipo "superfície de trufa" */
+        vec3 pos = position;
+        float noise =
+          sin(pos.x * 4.0 + uTime * 0.8) * 0.025 +
+          cos(pos.y * 5.0 + uTime * 0.7) * 0.02  +
+          sin(pos.z * 3.0 + uTime * 0.6) * 0.015;
+        pos += normal * noise;
+
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
+      }
+    `;
+
+    const fragmentShader = `
+      varying vec3 vNormal;
+      varying vec3 vPosition;
+      varying vec2 vUv;
+      uniform float uTime;
+      uniform vec2 uMouse;
+
+      /* Paleta da marca */
+      vec3 darkChoc   = vec3(0.10, 0.06, 0.13); /* #1a0f20 */
+      vec3 lilasSuave = vec3(0.83, 0.65, 0.90); /* #d3a6e5 */
+      vec3 roxoCta    = vec3(0.44, 0.29, 0.47); /* #6f4a79 */
+
+      float fresnel(vec3 n, vec3 v) {
+        return pow(1.0 - max(dot(n, v), 0.0), 3.5);
+      }
+
+      void main() {
+        vec3 norm  = normalize(vNormal);
+        vec3 viewDir = normalize(vec3(0.0, 0.0, 1.0));
+
+        /* Luz principal (segue o mouse levemente) */
+        vec3 lightDir = normalize(vec3(uMouse.x * 1.5, uMouse.y * 1.5, 2.0));
+
+        float diff = max(dot(norm, lightDir), 0.0);
+
+        /* Especular (brilho do chocolate) */
+        vec3 halfVec = normalize(lightDir + viewDir);
+        float spec   = pow(max(dot(norm, halfVec), 0.0), 48.0);
+
+        /* Fresnell: borda lilás brilhante */
+        float fr = fresnel(norm, viewDir);
+
+        /* Cor base: chocolate escuro com toque roxo */
+        vec3 baseColor = mix(darkChoc, roxoCta, diff * 0.4);
+
+        /* Reflexo lilás animado */
+        float lilasPulse = 0.5 + 0.5 * sin(uTime * 0.5 + vUv.y * 3.14159);
+        vec3 lilasTint = lilasSuave * fr * lilasPulse;
+
+        /* Especular lilás-branco */
+        vec3 specColor = mix(vec3(1.0), lilasSuave, 0.5) * spec * 1.2;
+
+        vec3 finalColor = baseColor + lilasTint + specColor;
+        finalColor = pow(finalColor, vec3(0.85)); /* Gamma ligeiro */
+
+        gl_FragColor = vec4(finalColor, 0.97);
+      }
+    `;
+
+    // --- Geometria: esfera facetada (low-poly "trufa") ---
+    const geo = new THREE.IcosahedronGeometry(1, 4);
+
+    // --- Material ShaderMaterial ---
+    const uniforms = {
+      uTime:  { value: 0 },
+      uMouse: { value: new THREE.Vector2(0, 0) }
+    };
+    const mat = new THREE.ShaderMaterial({ vertexShader, fragmentShader, uniforms });
+
+    const sphere = new THREE.Mesh(geo, mat);
+    scene.add(sphere);
+
+    // --- Partículas decorativas ao redor (pó de cacau!) ---
+    const particleCount = 80;
+    const particleGeo   = new THREE.BufferGeometry();
+    const positions     = new Float32Array(particleCount * 3);
+    for (let i = 0; i < particleCount; i++) {
+      const theta = Math.random() * Math.PI * 2;
+      const phi   = Math.acos(Math.random() * 2 - 1);
+      const r     = 1.4 + Math.random() * 0.6;
+      positions[i * 3]     = r * Math.sin(phi) * Math.cos(theta);
+      positions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
+      positions[i * 3 + 2] = r * Math.cos(phi);
+    }
+    particleGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    const particleMat = new THREE.PointsMaterial({
+      color: 0xd3a6e5,
+      size: 0.02,
+      transparent: true,
+      opacity: 0.5
+    });
+    const particles = new THREE.Points(particleGeo, particleMat);
+    scene.add(particles);
+
+    // --- Luz Ambiente sutil ---
+    scene.add(new THREE.AmbientLight(0xd3a6e5, 0.3));
+
+    // --- Resize Handling ---
+    function onResize() {
+      const w = canvas.offsetWidth;
+      const h = canvas.offsetHeight;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    }
+    window.addEventListener('resize', onResize);
+
+    // --- Loop de animação ---
+    let targetRotX = 0, targetRotY = 0;
+    function animate(t) {
+      requestAnimationFrame(animate);
+      const time = t * 0.001;
+
+      uniforms.uTime.value  = time;
+      uniforms.uMouse.value.set(mouse.x, mouse.y);
+
+      /* Rotação base + seguimento suave do mouse */
+      targetRotY += (mouse.x * 0.5 - targetRotY) * 0.03;
+      targetRotX += (mouse.y * -0.3 - targetRotX) * 0.03;
+      sphere.rotation.y = time * 0.2 + targetRotY;
+      sphere.rotation.x = targetRotX;
+
+      /* Partículas giram levemente */
+      particles.rotation.y = time * 0.05;
+      particles.rotation.x = time * 0.03;
+
+      renderer.render(scene, camera);
+    }
+    animate(0);
+  })();
+
+  // ============================================
+  // 12. GSAP — ANIMAÇÕES DE SCROLL (ScrollTrigger)
+  //    Hero entry + Reveal de seções
+  // ============================================
+  (function initAnimations() {
+    if (typeof gsap === 'undefined') return;
+    gsap.registerPlugin(ScrollTrigger);
+
+    // --- Hero: entrada sequencial ---
+    const heroTL = gsap.timeline({ delay: 0.3 });
+    heroTL
+      .to('#hero-tag',      { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out', y: '-=10' })
+      .to('#hero-title',    { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out', y: '-=15' }, '-=0.4')
+      .to('#hero-subtitle', { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out', y: '-=10' }, '-=0.4')
+      .to('#hero-ctas',     { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out', y: '-=8'  }, '-=0.3');
+
+    // --- Seções de reveal no scroll ---
+    document.querySelectorAll('.reveal-section').forEach(el => {
+      gsap.fromTo(el,
+        { opacity: 0, y: 50 },
+        {
+          opacity: 1, y: 0,
+          duration: 0.9,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: el,
+            start: 'top 82%',
+            toggleActions: 'play none none none'
+          }
+        }
+      );
+    });
+
+    // --- Cards de produto: entrada em cascata ---
+    gsap.fromTo('#products-grid > div',
+      { opacity: 0, y: 40, scale: 0.96 },
+      {
+        opacity: 1, y: 0, scale: 1,
+        duration: 0.6,
+        ease: 'power3.out',
+        stagger: 0.08,
+        scrollTrigger: {
+          trigger: '#products-grid',
+          start: 'top 80%'
+        }
+      }
+    );
+
+    // --- Navbar parallax sutil ---
+    gsap.to('#navbar', {
+      scrollTrigger: {
+        trigger: 'body',
+        start: 'top top',
+        end: '300px top',
+        scrub: true
+      }
+    });
+  })();
+
+  // ============================================
+  // 13. INICIALIZAÇÃO GERAL
+  // ============================================
+  document.addEventListener('DOMContentLoaded', () => {
+    // Inicializa os ícones Lucide
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+
+    // Renderiza os cards de produtos
+    renderProductCards();
+
+    // Estado inicial do carrinho
+    updateCartUI();
+
+    // Redimensionamento do canvas hero
+    window.addEventListener('resize', () => {
+      const c = document.getElementById('hero-canvas');
+      if (c) { /* O renderer interno já cuida via listener */ }
+    });
+  });
+  </script>
+
+</body>
+</html>
